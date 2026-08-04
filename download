@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import { SEGMENTS } from "@/lib/segments";
+
+// ---------------------------------------------------------------------------
+// Email capture — self-contained. No external accounts (no Klaviyo, no
+// Shopify — those belong to other businesses). This validates the lead,
+// tags it with its segment (brands / creators / agencies), and logs it to
+// the Vercel function logs so the funnel works end to end on deploy.
+//
+// When you want leads stored somewhere durable, add ONE provider here later
+// (a Google Sheet webhook, Resend, an email to yourself, a database). The
+// front end already sends { segment, email } — nothing there changes.
+// ---------------------------------------------------------------------------
+
+export async function POST(req: Request) {
+  let body: { segment?: string; email?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ ok: false, error: "bad json" }, { status: 400 });
+  }
+
+  const { segment, email } = body;
+
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return NextResponse.json({ ok: false, error: "invalid email" }, { status: 400 });
+  }
+  if (!segment || !(segment in SEGMENTS)) {
+    return NextResponse.json({ ok: false, error: "invalid segment" }, { status: 400 });
+  }
+
+  // Lead captured. Visible in the Vercel dashboard → your project → Logs.
+  console.log(`[capture] ${segment} → ${email}`);
+
+  return NextResponse.json({ ok: true });
+}

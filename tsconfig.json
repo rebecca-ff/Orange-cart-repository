@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { CartProvider } from "@/components/CartProvider";
+import { Nav } from "@/components/Nav";
+import { CartDrawer } from "@/components/CartDrawer";
+import { Analytics } from "@/components/Analytics";
+import { STORE } from "@/lib/segments";
+
+export const metadata: Metadata = {
+  title: `${STORE.wordmark} — the affiliate-first TikTok Shop system`,
+  description:
+    "Ship a sample. Get ~$18 back. Every time. The documented system behind $65K+ in six months — sold in three editions for brands, creators, and agencies.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <Analytics />
+        <CartProvider>
+          <Nav />
+          {children}
+          <CartDrawer />
+          <footer className="border-t border-black/5">
+            <div className="mx-auto max-w-6xl px-5 py-10 text-sm text-ink/50">
+              © {new Date().getFullYear()} {STORE.wordmark}. Figures are rounded from real portfolio
+              data. Compliance material is general operating experience, not legal advice.
+            </div>
+          </footer>
+        </CartProvider>
+      </body>
+    </html>
+  );
+}
